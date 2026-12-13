@@ -1,0 +1,89 @@
+{
+  "n_days": 80,
+  "new_features": [
+    "snap_05s",
+    "snap_2s",
+    "snap_10s",
+    "t_opp_trade_to_end",
+    "opp_vol1s_rel",
+    "t_own_trade_to_end",
+    "own_vol1s_rel",
+    "cl_n",
+    "cl_size_rel",
+    "cl_max_snap2",
+    "cl_min_topp",
+    "cl_min_town"
+  ],
+  "A_v3": 0.6050126442448871,
+  "B_v3_plus_episode": 0.6073091723096522,
+  "B_new_feature_gain_rank": {
+    "cl_n": [
+      1,
+      139386.84639155865
+    ],
+    "cl_size_rel": [
+      13,
+      8904.616065323353
+    ],
+    "opp_vol1s_rel": [
+      25,
+      4214.29745477438
+    ],
+    "t_own_trade_to_end": [
+      47,
+      2130.6597033143044
+    ],
+    "cl_min_town": [
+      54,
+      1599.6408966183662
+    ],
+    "own_vol1s_rel": [
+      56,
+      1463.804843366146
+    ],
+    "cl_min_topp": [
+      61,
+      1127.2084087133408
+    ],
+    "t_opp_trade_to_end": [
+      62,
+      1075.622382760048
+    ],
+    "snap_10s": [
+      68,
+      641.5024799108505
+    ],
+    "snap_2s": [
+      74,
+      291.705293238163
+    ],
+    "cl_max_snap2": [
+      75,
+      262.8434317111969
+    ],
+    "snap_05s": [
+      79,
+      113.64818912744522
+    ]
+  },
+  "B_top15": [
+    "cl_n",
+    "same_side_places_2.0",
+    "reprice_ticks_signed",
+    "rank_dist_touch_ticks",
+    "n_place",
+    "ended_cancel",
+    "opp_side_places_0.5",
+    "colife_size_0.5_0.5",
+    "colife_size_5.0_2.0",
+    "same_side_place_vol_0.05",
+    "max_size_vs_median",
+    "time_of_day",
+    "cl_size_rel",
+    "colife_span_ticks_0.5_0.5",
+    "log_life_s"
+  ],
+  "B_cluster_propagation": 0.6112258591272706,
+  "fold": "GroupKFold(5) fold 0 by file_id; train = all pos + 20% neg (seed 0); 800 rounds; num_leaves=31, min_data_in_leaf=200",
+  "n_val_days": 16
+}

@@ -1,0 +1,6 @@
+data/
+__pycache__/
+*.parquet
+*.zip
+.env
+dashboard/alerts_*.json

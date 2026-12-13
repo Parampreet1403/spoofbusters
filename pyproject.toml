@@ -1,0 +1,18 @@
+[project]
+name = "algosoup-spoof-detector"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["polars>=1.0", "numpy", "lightgbm>=4.0", "scikit-learn"]
+
+[project.scripts]
+predict = "detector.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["detector"]
+
+[tool.setuptools.package-data]
+detector = ["model.txt"]

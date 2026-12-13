@@ -1,0 +1,84 @@
+{
+  "days": 16,
+  "n_sim": 10000,
+  "capacities": {
+    "25": {
+      "spoofs_per_day": 76.75,
+      "recall_mean": 0.21636562239185622,
+      "recall_p5": 0.18585065545165766,
+      "recall_p95": 0.2545843666489626,
+      "missed_per_day_mean": 60.290875,
+      "missed_per_day_p5": 46.1875,
+      "missed_per_day_p95": 74.9375,
+      "precision_mean": 0.6571487500000001,
+      "false_alarms_per_day": 8.5625,
+      "worst_day_missed": 112
+    },
+    "50": {
+      "spoofs_per_day": 76.75,
+      "recall_mean": 0.41619570520054333,
+      "recall_p5": 0.3496551724137931,
+      "recall_p95": 0.4956962243054958,
+      "missed_per_day_mean": 45.1689125,
+      "missed_per_day_p5": 31.375,
+      "missed_per_day_p95": 59.625,
+      "precision_mean": 0.631067125,
+      "false_alarms_per_day": 18.4375,
+      "worst_day_missed": 94
+    },
+    "100": {
+      "spoofs_per_day": 76.75,
+      "recall_mean": 0.6914195224148649,
+      "recall_p5": 0.6212408896622961,
+      "recall_p95": 0.7753289098063421,
+      "missed_per_day_mean": 24.0750625,
+      "missed_per_day_p5": 14.059375000000003,
+      "missed_per_day_p95": 34.565624999999955,
+      "precision_mean": 0.52649875,
+      "false_alarms_per_day": 47.3125,
+      "worst_day_missed": 65
+    },
+    "200": {
+      "spoofs_per_day": 76.75,
+      "recall_mean": 0.8752812636919475,
+      "recall_p5": 0.8483754512635379,
+      "recall_p95": 0.9058486796541966,
+      "missed_per_day_mean": 9.70554375,
+      "missed_per_day_p5": 6.0,
+      "missed_per_day_p95": 13.6875,
+      "precision_mean": 0.3355718125,
+      "false_alarms_per_day": 132.9375,
+      "worst_day_missed": 25
+    }
+  },
+  "episodes": {
+    "25": {
+      "episodes_per_day": 16.1875,
+      "episode_recall": 0.3077763010473182,
+      "p5": 0.26755852842809363,
+      "p95": 0.3559355932203389,
+      "missed_episodes_per_day": 11.25
+    },
+    "50": {
+      "episodes_per_day": 16.1875,
+      "episode_recall": 0.4909354934221531,
+      "p5": 0.42483660130718953,
+      "p95": 0.5707317073170731,
+      "missed_episodes_per_day": 8.3125
+    },
+    "100": {
+      "episodes_per_day": 16.1875,
+      "episode_recall": 0.75652045849954,
+      "p5": 0.702375173370319,
+      "p95": 0.8181818181818182,
+      "missed_episodes_per_day": 4.0
+    },
+    "200": {
+      "episodes_per_day": 16.1875,
+      "episode_recall": 0.8855614026687079,
+      "p5": 0.8580847439582667,
+      "p95": 0.9155583684950773,
+      "missed_episodes_per_day": 1.875
+    }
+  }
+}

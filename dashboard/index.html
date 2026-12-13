@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spoof Alerts</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121921;--panel2:#1a232e;--line:#283442;--text:#f0f4f8;--muted:#a3b0bf;
+--accent:#4da3ff;--hot:#ff6b5e;--bid:#3fb950;--ask:#f85149;--trade:#f0b429;--ok:#3fb950}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+button,select,summary{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:22px;margin:0;font-weight:700}
+header h1 span{color:var(--accent)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 18px;border-radius:7px;cursor:pointer;font-size:17px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#06121f;font-weight:650}
+.seg button:not(.on):hover{color:var(--text)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:17px;cursor:pointer}
+.headline{font-size:18px}
+.headline b{font-size:24px;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:16px}
+.ghost:hover,.ghost[aria-expanded=true]{border-color:var(--accent)}
+.round{width:40px;height:40px;padding:0;border-radius:50%;font-weight:700}
+#daystats,#keys{padding:14px 28px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px 40px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted);font-size:15px}
+#keys{font-size:17px;gap:10px 32px}
+kbd{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 8px;font-family:inherit}
+
+/* queue */
+main{display:grid;grid-template-columns:360px 1fr;flex:1;min-height:0}
+#list{overflow-y:auto;border-right:1px solid var(--line);background:var(--panel)}
+.alert{padding:16px 20px;border-bottom:1px solid var(--line);cursor:pointer}
+.alert .row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center}
+.alert:hover{background:var(--panel2)}
+.alert.sel{background:#1b2a3d;box-shadow:inset 5px 0 0 var(--accent)}
+.alert.dismissed{opacity:.45}
+.rank{font-size:22px;font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.pat{font-weight:600;font-size:18px}
+.status{font-size:14px;color:var(--muted);display:block}
+.status.confirmed{color:var(--hot)}
+.more{margin:10px 0 0 48px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge.high{background:var(--hot);color:#1a0705}
+.badge.med{border:2px solid var(--hot);color:var(--hot)}
+.badge.low{background:#2b3542;color:var(--text)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:14px;font-weight:600;background:#2b3542;color:var(--text)}
+.tag.hit{background:rgba(63,185,80,.18);color:var(--ok)}
+#detail{overflow-y:auto;padding:26px 34px 40px}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.dhead h2{margin:0;font-size:30px}
+.act{display:flex;gap:10px;margin-left:auto}
+.act button{padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:17px}
+.act button:hover{border-color:var(--accent)}
+.act button.on.c{background:var(--hot);border-color:var(--hot);color:#1a0705;font-weight:650}
+.act button.on.d{background:#3a4553;border-color:var(--muted)}
+.reason{font-size:22px;margin:18px 0 22px;max-width:60ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:18px}
+.card h3{margin:0 0 10px;font-size:18px;font-weight:600}
+svg text{fill:var(--muted);font-size:14px}
+svg text.lbl{paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}
+.legend{display:flex;gap:10px 24px;font-size:15px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:4px;margin-right:7px;vertical-align:middle}
+
+/* disclosure */
+details{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--panel)}
+summary{cursor:pointer;padding:14px 20px;font-size:18px;font-weight:600;list-style:none;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+summary:hover{color:var(--accent)}
+summary .note{font-weight:400;color:var(--muted);font-size:16px;margin-left:auto}
+.dbody{padding:0 20px 18px}
+.reasons{margin:0;padding:0;list-style:none}
+.reasons li{border-left:4px solid var(--accent);padding:6px 14px;margin-bottom:10px;font-size:18px}
+.reasons li small{color:var(--muted);font-size:14px;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td:first-child,th:first-child{text-align:left}
+.tablewrap{max-height:340px;overflow:auto;margin-top:8px}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:40px;font-size:18px}
+h4{margin:16px 0 6px;font-size:16px;font-weight:600;color:var(--muted)}
+
+/* risk */
+body.riskmode main,body.riskmode .qonly{display:none!important}
+#risk{flex:1;overflow-y:auto;padding:30px 40px 48px;min-height:0}
+.rwrap{max-width:1100px;margin:0 auto}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:12px 36px;align-items:center;margin-bottom:22px}
+.hero .num{font-size:96px;font-weight:750;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.hero p{font-size:28px;margin:0;max-width:34ch;line-height:1.35}
+.caprow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px;font-size:18px}
+.caprow .seg button{font-size:20px;padding:8px 22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stats div{background:var(--panel2);border-radius:10px;padding:14px 16px}
+.stats b{display:block;font-size:32px;font-variant-numeric:tabular-nums}
+.stats small{color:var(--muted);font-size:15px}
+@media (max-width:900px){main{grid-template-columns:1fr}#list{max-height:40vh}.hero{grid-template-columns:1fr}.hero .num{font-size:72px}#risk,#detail{padding:20px 16px}header{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Spoof<span>Busters</span></h1>
+  <div class="seg" role="tablist"><button id="tab-q" class="on" role="tab">Alert queue</button><button id="tab-r" role="tab">Risk</button></div>
+  <select id="day" class="qonly" aria-label="Trading day"></select>
+  <div class="headline qonly" id="headline"></div>
+  <span class="spacer"></span>
+  <button class="ghost qonly" id="btn-stats" aria-expanded="false" aria-controls="daystats">Day stats</button>
+  <button class="ghost round qonly" id="btn-keys" aria-expanded="false" aria-controls="keys" title="Keyboard shortcuts">?</button>
+</header>
+<div id="daystats" class="qonly" hidden>
+  <div class="kpi"><b id="k-day">-</b><small>Instrument / day</small></div>
+  <div class="kpi"><b id="k-orders">-</b><small>Orders scored</small></div>
+  <div class="kpi"><b id="k-alerts">-</b><small>Alerts shown</small></div>
+  <div class="kpi" id="kp1" hidden><b id="k-prec">-</b><small>Precision, top-30 orders</small></div>
+  <div class="kpi" id="kp2" hidden><b id="k-aprec">-</b><small>Alerts that are real spoofs</small></div>
+  <div class="kpi" id="kp3" hidden><b id="k-rec">-</b><small>Spoof orders caught in top 30</small></div>
+  <div class="kpi" id="kp4" hidden><b id="k-oos">-</b><small>Ground-truth check</small></div>
+  <div class="kpi"><b id="k-review">0 / 0</b><small>Reviewed</small></div>
+  <div class="kpi"><b id="k-fid">-</b><small>File id</small></div>
+</div>
+<div id="keys" class="qonly" hidden>
+  <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> move between alerts</span><span><kbd>C</kbd> confirm</span><span><kbd>D</kbd> dismiss</span>
+</div>
+<main>
+  <div id="list"></div>
+  <div id="detail"><div class="empty">Loading&hellip;</div></div>
+</main>
+<section id="risk" hidden></section>
+<script>
+"use strict";
+let DATA = null, SEL = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => Number(n).toLocaleString("en-GB");
+const clock = ns => new Date(ns / 1e6).toISOString().substr(11, 12);
+const sideName = s => s === 1 ? "bid" : "ask";
+const COMPANY = {"388": "HKEX", "700": "Tencent", "939": "China Construction Bank", "GSK": "GSK", "LLOY": "Lloyds Banking Group"};
+const OPEN_ALL = location.hash.includes("open");
+
+function store(get, key, val) {
+  try {
+    if (get) return localStorage.getItem(key);
+    if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val);
+  } catch (e) { return null; }
+}
+const keyOf = a => "spoofwatch:" + DATA.summary.file_id + ":" + a.orders[0].order_id;
+function verdict(a) { return store(true, keyOf(a)); }
+function setVerdict(i, v) {
+  const a = DATA.alerts[i];
+  store(false, keyOf(a), verdict(a) === v ? null : v);
+  renderList(); renderDetail(true);
+}
+function badge(score) {
+  const r = Math.round(score * 100), tier = r >= 90 ? "high" : r >= 70 ? "med" : "low";
+  return `<span class="badge ${tier}" title="Model risk score ${(score * 100).toFixed(1)} / 100">Risk ${r}</span>`;
+}
+
+// header toggles
+function toggler(btn, panel) {
+  $(btn).onclick = () => { const open = $(panel).hidden; $(panel).hidden = !open; $(btn).setAttribute("aria-expanded", open); };
+}
+toggler("btn-stats", "daystats"); toggler("btn-keys", "keys");
+
+async function loadDays() {
+  const days = await (await fetch("/api/days")).json();
+  $("day").innerHTML = days.map(d => `<option value="${esc(d.file_id)}" title="${esc(d.file_id)}">${esc(COMPANY[d.symbol] || d.symbol)} &middot; ${esc(d.date)} (${esc(d.split === "train" ? "labelled" : d.split.replace("_", " "))})</option>`).join("");
+  $("day").onchange = () => loadDay($("day").value);
+  if (days.length) loadDay(days[0].file_id); else $("detail").innerHTML = '<div class="empty">No alerts_*.json found. Run build_alerts.py.</div>';
+}
+
+async function loadDay(fid) {
+  DATA = await (await fetch("/api/alerts/" + fid)).json();
+  SEL = 0;
+  const s = DATA.summary;
+  $("k-day").textContent = `${s.symbol} ${s.date}`;
+  $("k-orders").textContent = fmt(s.n_orders);
+  $("k-alerts").textContent = `${s.n_alerts}`;
+  $("k-fid").textContent = s.file_id;
+  const lab = s.total_spoofs !== undefined;
+  ["kp1", "kp2", "kp3", "kp4"].forEach(k => $(k).hidden = !lab);
+  if (lab) {
+    $("k-prec").textContent = `${s.top_spoofs}/${s.top_orders} (${Math.round(s.order_precision * 100)}%)`;
+    $("k-aprec").textContent = `${Math.round(s.alert_precision * 100)}%`;
+    $("k-rec").textContent = `${s.top_spoofs} of ${s.total_spoofs}`;
+    $("kp1").title = s.in_sample_note || "";
+    $("k-oos").textContent = s.held_out ? "unseen day" : "in-sample";
+    $("k-oos").style.color = s.held_out ? "var(--ok)" : "var(--trade)";
+    $("kp4").title = s.in_sample_note || "";
+    $("headline").innerHTML = `<b>${Math.round(s.alert_precision * 100)}%</b> of today's ${s.n_alerts} alerts are real spoofing`;
+  } else {
+    $("headline").innerHTML = `<b>${s.n_alerts}</b> alerts to review from ${fmt(s.n_orders)} orders`;
+  }
+  renderList(); renderDetail();
+}
+
+function renderList() {
+  let reviewed = 0;
+  $("list").innerHTML = DATA.alerts.map((a, i) => {
+    const v = verdict(a); if (v) reviewed++;
+    const sel = i === SEL;
+    const t = a.truth ? (a.truth.is_hit ? '<span class="tag hit">true spoof</span>' : '<span class="tag">false alarm</span>') : "";
+    return `<div class="alert ${sel ? "sel" : ""} ${v || ""}" data-i="${i}" role="button" tabindex="0" aria-pressed="${sel}">
+      <div class="row"><div class="rank">${a.rank}</div>
+        <div><span class="pat">${esc(a.pattern)}</span>${v ? `<span class="status ${v}">${v}</span>` : ""}</div>
+        ${badge(a.score)}</div>
+      ${sel ? `<div class="more"><span>${sideName(a.side).toUpperCase()} side</span><span>${a.time.substr(0, 8)}</span><span>${a.n_orders} order${a.n_orders > 1 ? "s" : ""}</span>${t}</div>` : ""}</div>`;
+  }).join("");
+  $("k-review").textContent = `${reviewed} / ${DATA.alerts.length}`;
+  $("list").querySelectorAll(".alert").forEach(el => el.onclick = () => { SEL = +el.dataset.i; renderList(); renderDetail(); });
+}
+
+function segments(o) {
+  // price segments per PLACE (re-price = cancel + place with same id)
+  const segs = []; let cur = null;
+  for (const m of o.messages) {
+    if (m.type === "PLACE") { if (cur) { cur.t1 = m.ts; segs.push(cur); } cur = {t0: m.ts, t1: m.ts, p: m.price, q: m.size}; }
+    else if (cur) cur.t1 = m.ts;
+  }
+  if (cur) segs.push(cur);
+  return segs;
+}
+
+function chart(a) {
+  const W = 1000, H = 340, L = 70, R = 20, T = 14, B = 36;
+  const ser = a.series;
+  if (!ser.length) return "<div class='empty'>No book data</div>";
+  const t0 = ser[0][0], t1 = ser[ser.length - 1][0];
+  let lo = Infinity, hi = -Infinity;
+  const take = p => { if (p != null && isFinite(p)) { lo = Math.min(lo, p); hi = Math.max(hi, p); } };
+  ser.forEach(r => { take(r[1]); take(r[2]); });
+  const segAll = a.orders.map(o => segments(o));
+  segAll.flat().forEach(s => take(s.p));
+  a.opp_trades.forEach(t => take(t.price));
+  const pad = Math.max((hi - lo) * 0.08, DATA.summary.tick);
+  lo -= pad; hi += pad;
+  const x = t => L + (t - t0) / Math.max(t1 - t0, 1) * (W - L - R);
+  const y = p => T + (hi - p) / (hi - lo) * (H - T - B);
+  let g = "";
+  for (let k = 0; k <= 4; k++) {
+    const p = lo + (hi - lo) * k / 4, yy = y(p);
+    g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#222c38"/><text x="${L - 8}" y="${yy + 5}" text-anchor="end">${p.toFixed(2)}</text>`;
+  }
+  for (let k = 0; k <= 4; k++) {
+    const t = t0 + (t1 - t0) * k / 4, xx = x(t);
+    g += `<text x="${xx}" y="${H - 10}" text-anchor="${k === 0 ? "start" : k === 4 ? "end" : "middle"}">${clock(t).substr(0, 8)}</text>`;
+  }
+  g += `<rect x="${x(a.t0)}" y="${T}" width="${Math.max(x(a.t1) - x(a.t0), 2)}" height="${H - T - B}" fill="#4da3ff" opacity=".09"/>`;
+  const step = idx => {
+    let d = "", prev = null;
+    for (const r of ser) {
+      const p = r[idx]; if (p == null || !isFinite(p)) continue;
+      const xx = x(r[0]).toFixed(1), yy = y(p).toFixed(1);
+      d += prev === null ? `M${xx},${yy}` : `H${xx}V${yy}`; prev = yy;
+    }
+    return d;
+  };
+  g += `<path d="${step(1)}" fill="none" stroke="var(--bid)" stroke-width="2.5"/>`;
+  g += `<path d="${step(2)}" fill="none" stroke="var(--ask)" stroke-width="2.5"/>`;
+  const col = a.side === 1 ? "#7ee787" : "#ff7b72";
+  segAll.forEach((segs, oi) => segs.forEach(s => {
+    const x0 = x(s.t0), w = Math.max(x(s.t1) - x0, 3);
+    g += `<rect x="${x0}" y="${y(s.p) - 5}" width="${w}" height="10" rx="2" fill="${col}" stroke="#fff" stroke-width="1" opacity=".9"><title>Order ${oi + 1}: ${fmt(s.q)} @ ${s.p} (${clock(s.t0)} - ${clock(s.t1)})</title></rect>`;
+  }));
+  const maxq = Math.max(1, ...a.opp_trades.map(t => t.size));
+  a.opp_trades.forEach(t => {
+    const r = 3 + 7 * Math.sqrt(t.size / maxq);
+    g += `<circle cx="${x(t.ts)}" cy="${y(t.price)}" r="${r}" fill="var(--trade)" fill-opacity=".85" stroke="#000" stroke-width=".5"><title>Trade ${fmt(t.size)} @ ${t.price} ${clock(t.ts)}</title></circle>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Best bid and ask around the alert">${g}</svg>`;
+}
+
+// remember which expanders are open across re-renders (e.g. after Confirm)
+function openState(root) { return new Set([...root.querySelectorAll("details[open]")].map(d => d.dataset.k)); }
+function restoreOpen(root, set) { root.querySelectorAll("details").forEach(d => { if (OPEN_ALL || set.has(d.dataset.k)) d.open = true; }); }
+
+function renderDetail(keepOpen) {
+  const a = DATA.alerts[SEL];
+  if (!a) { $("detail").innerHTML = '<div class="empty">No alerts for this day.</div>'; return; }
+  const was = keepOpen ? openState($("detail")) : new Set();
+  const v = verdict(a);
+  const sname = sideName(a.side), opp = a.side === 1 ? "sell" : "buy";
+  let truth = "", truthNote = "";
+  if (a.truth) {
+    truthNote = a.truth.is_hit ? "real spoof" : "false alarm";
+    truth = a.truth.is_hit
+      ? `<p style="margin:0"><b style="color:var(--ok)">Real spoof.</b> ${a.truth.n_spoof} of ${a.truth.n_orders} orders are labelled spoof.</p><p class="muted" style="margin:6px 0 0">Episode ${esc(a.truth.episodes.join(", "))}</p>`
+      : `<p style="margin:0"><b>False alarm.</b> None of these ${a.truth.n_orders} orders is labelled spoof (likely a decoy).</p>`;
+  }
+  const rows = a.orders.flatMap((o, oi) => o.messages.map(m =>
+    `<tr><td>${m.time}</td><td>#${oi + 1} ${m.type}</td><td>${m.price}</td><td>${fmt(m.size)}</td><td>${m.bid1 ?? ""}</td><td>${m.ask1 ?? ""}</td><td>${o.label == null ? "" : (o.label ? "spoof" : "-")}</td></tr>`))
+    .sort((p, q) => p.localeCompare(q)).join("");
+  const orows = a.orders.map((o, oi) =>
+    `<tr><td>#${oi + 1} ${esc(o.order_id)}</td><td>${(o.score * 100).toFixed(1)}</td><td>${o.price}</td><td>${fmt(o.size)}</td><td>${o.size_vs_median}x</td><td>${o.dist_touch_ticks}</td><td>${o.life_s}s</td><td>${fmt(o.filled)}</td><td>${esc(o.end)}</td></tr>`).join("");
+  const first = a.reasons[0];
+  $("detail").innerHTML = `
+    <div class="dhead"><h2>#${a.rank} ${esc(a.pattern)}</h2>${badge(a.score)}
+      <div class="act"><button class="c ${v === "confirmed" ? "on" : ""}" onclick="setVerdict(${SEL},'confirmed')">${v === "confirmed" ? "Confirmed" : "Confirm"}</button>
+        <button class="d ${v === "dismissed" ? "on" : ""}" onclick="setVerdict(${SEL},'dismissed')">${v === "dismissed" ? "Dismissed" : "Dismiss"}</button></div></div>
+    <p class="reason">${first ? esc(first.text) : "Flagged by the model."}</p>
+    <div class="card"><h3>What happened in the order book</h3>${chart(a)}
+      <div class="legend"><span><i style="background:var(--bid)"></i>best bid</span><span><i style="background:var(--ask)"></i>best ask</span>
+      <span><i style="background:${a.side === 1 ? "#7ee787" : "#ff7b72"};height:10px;outline:1px solid #fff"></i>suspicious order</span>
+      <span><i style="background:var(--trade);border-radius:50%;width:11px;height:11px"></i>trades on the other side</span></div></div>
+    <details data-k="why"><summary>Why flagged (${a.reasons.length})</summary><div class="dbody">
+      <ul class="reasons">${a.reasons.map(r => `<li>${esc(r.text)}<small>model weight +${r.contrib.toFixed(2)}</small></li>`).join("")}</ul>
+      <p class="muted" style="margin:6px 0 0">While the ${sname} order(s) rested, <b style="color:var(--trade)">${fmt(a.opp_trade_vol)}</b> shares traded on the opposite (${opp}) side in ${a.n_opp_trades} trades. Shaded area on the chart = alert window.</p></div></details>
+    <details data-k="orders"><summary>Orders behind this alert <span class="note">${a.n_orders} order${a.n_orders > 1 ? "s" : ""} &middot; ${fmt(a.total_size)} shares</span></summary><div class="dbody">
+      <p class="muted" style="margin:0">${sname.toUpperCase()} side &middot; starts ${a.time} &middot; lasts ${a.duration_s}s &middot; risk ${(a.score * 100).toFixed(1)} / 100</p>
+      <h4>Flagged orders</h4><div class="tablewrap"><table><tr><th>Order</th><th>Risk</th><th>Price</th><th>Size</th><th>vs median</th><th>Ticks from touch</th><th>Life</th><th>Filled</th><th>Ended</th></tr>${orows}</table></div>
+      <h4>Order messages</h4><div class="tablewrap"><table><tr><th>Time</th><th>Order / event</th><th>Price</th><th>Size</th><th>Best bid</th><th>Best ask</th><th>Label</th></tr>${rows}</table></div></div></details>
+    ${a.truth ? `<details data-k="truth"><summary>Ground truth <span class="note">${truthNote}</span></summary><div class="dbody">${truth}</div></details>` : ""}`;
+  restoreOpen($("detail"), was);
+}
+
+// ---------- Risk view ----------
+let RISK = null, CAP = "100";
+const CAPS = ["25", "50", "100", "200"];
+const pct = v => Math.round(v * 100) + "%";
+
+function setView(risk) {
+  document.body.classList.toggle("riskmode", risk);
+  $("risk").hidden = !risk;
+  $("tab-q").classList.toggle("on", !risk);
+  $("tab-r").classList.toggle("on", risk);
+  if (risk) loadRisk();
+}
+$("tab-q").onclick = () => setView(false);
+$("tab-r").onclick = () => setView(true);
+
+async function loadRisk() {
+  if (!RISK) {
+    try {
+      const r = await fetch("/api/risk");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      RISK = await r.json();
+    } catch (e) { $("risk").innerHTML = `<div class="empty">Failed to load risk data: ${esc(e)}</div>`; return; }
+  }
+  renderRisk();
+}
+
+function riskChart() {
+  const W = 900, H = 330, L = 60, R = 30, T = 26, B = 56;
+  const E = RISK.risk.episodes, C = RISK.risk.capacities;
+  const x = i => L + i * (W - L - R) / (CAPS.length - 1);
+  const y = v => T + (1 - v) * (H - T - B);
+  let g = "";
+  [0, .5, 1].forEach(v => {
+    const yy = y(v);
+    g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#222c38"/><text x="${L - 10}" y="${yy + 5}" text-anchor="end">${v * 100}%</text>`;
+  });
+  CAPS.forEach((c, i) => {
+    const on = c === CAP;
+    g += `<text x="${x(i)}" y="${H - B + 24}" text-anchor="middle" style="${on ? "fill:var(--text);font-weight:700;font-size:16px" : ""}">${c}</text>`;
+    if (on) g += `<line x1="${x(i)}" x2="${x(i)}" y1="${T - 10}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="4 5" opacity=".6"/>`;
+  });
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Alerts reviewed per day</text>`;
+  const band = CAPS.map((c, i) => `${x(i)},${y(E[c].p95)}`).join(" ") + " " +
+    CAPS.slice().reverse().map((c, j) => `${x(CAPS.length - 1 - j)},${y(E[c].p5)}`).join(" ");
+  g += `<polygon points="${band}" fill="var(--accent)" opacity=".18"/>`;
+  const line = (f, col, dash) => `<polyline points="${CAPS.map((c, i) => `${x(i)},${y(f(c))}`).join(" ")}" fill="none" stroke="${col}" stroke-width="3.5" ${dash ? 'stroke-dasharray="8 6"' : ""}/>`;
+  g += line(c => C[c].precision_mean, "#c9d3de", true);
+  g += line(c => E[c].episode_recall, "var(--accent)");
+  CAPS.forEach((c, i) => {
+    const on = c === CAP, r = on ? 7 : 4, rec = E[c].episode_recall, pre = C[c].precision_mean;
+    g += `<circle cx="${x(i)}" cy="${y(pre)}" r="${r}" fill="#c9d3de"><title>${c}/day: ${pct(pre)} of alerts are real</title></circle>`;
+    g += `<circle cx="${x(i)}" cy="${y(rec)}" r="${r}" fill="var(--accent)"><title>${c}/day: ${pct(rec)} episodes caught (90% range ${pct(E[c].p5)}-${pct(E[c].p95)})</title></circle>`;
+    if (on) { // label only the selected capacity; higher value above, lower below
+      const recUp = rec >= pre, anchor = i === CAPS.length - 1 ? "end" : i === 0 ? "start" : "middle", dx = i === CAPS.length - 1 ? -10 : i === 0 ? 10 : 0;
+      g += `<text x="${x(i) + dx}" y="${y(rec) + (recUp ? -14 : 28)}" text-anchor="${anchor}" class="lbl" style="fill:var(--accent);font-weight:700;font-size:18px">${pct(rec)} caught</text>`;
+      g += `<text x="${x(i) + dx}" y="${y(pre) + (recUp ? 28 : -14)}" text-anchor="${anchor}" class="lbl" style="fill:#c9d3de;font-weight:700;font-size:18px">${pct(pre)} real</text>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Episode catch rate and precision versus alerts reviewed per day">${g}</svg>`;
+}
+
+function renderRisk() {
+  const was = openState($("risk"));
+  const E = RISK.risk.episodes[CAP], C = RISK.risk.capacities[CAP], L = RISK.loso;
+  const epd = Math.round(E.episodes_per_day);
+  const lrows = Object.keys(COMPANY).filter(k => L[k] != null).map(k =>
+    `<tr><td>${esc(COMPANY[k])} <span class="muted">(${esc(k)})</span></td><td>${L[k].toFixed(2)}</td></tr>`).join("");
+  $("risk").innerHTML = `<div class="rwrap">
+    <div class="hero"><div class="num">${pct(E.episode_recall)}</div>
+      <p>If your team reviews <b>${CAP} alerts a day</b>, you catch about <b>${pct(E.episode_recall)}</b> of spoofing episodes.</p></div>
+    <div class="caprow"><span>Alerts reviewed per day</span>
+      <div class="seg" role="radiogroup" aria-label="Alerts reviewed per day">${CAPS.map(c => `<button data-cap="${c}" role="radio" aria-checked="${c === CAP}" class="${c === CAP ? "on" : ""}">${c}</button>`).join("")}</div></div>
+    <div class="card"><h3>Review more alerts: catch more spoofing, but more alerts are false alarms</h3>${riskChart()}
+      <div class="legend"><span><i style="background:var(--accent)"></i>spoofing episodes caught</span>
+      <span><i style="background:var(--accent);opacity:.35;height:12px"></i>likely range (90%)</span>
+      <span><i style="background:repeating-linear-gradient(90deg,#c9d3de 0 6px,transparent 6px 10px)"></i>alerts that are real spoofing</span></div></div>
+    <details data-k="details"><summary>Details <span class="note">at ${CAP} alerts a day</span></summary><div class="dbody"><div class="stats">
+      <div><b>${pct(E.p5)}&ndash;${pct(E.p95)}</b><small>Likely range of episodes caught (90%)</small></div>
+      <div><b>~${Math.round(E.missed_episodes_per_day)} <span class="muted" style="font-size:20px">of ${epd}</span></b><small>Episodes missed per day</small></div>
+      <div><b>${pct(C.precision_mean)}</b><small>Alerts that are real spoofs</small></div>
+      <div><b>${Math.round(C.false_alarms_per_day)}</b><small>False alarms per day</small></div></div></div></details>
+    <details data-k="loso"><summary>How well does it work on new stocks? <span class="note">mean score ${L.mean.toFixed(2)}</span></summary><div class="dbody">
+      <p class="muted" style="margin:0 0 8px">Each stock was hidden from training, then scored (average precision per day; random guessing is about 0.001).</p>
+      <table style="max-width:560px"><tr><th>Stock never seen in training</th><th>Score</th></tr>${lrows}
+      <tr><td><b>Mean</b></td><td><b>${L.mean.toFixed(2)}</b></td></tr></table>
+      <p style="margin:12px 0 0">Weakest on Lloyds: very low share price, unusually large orders.</p></div></details>
+    <details data-k="about"><summary>About the numbers</summary><div class="dbody">
+      <p style="margin:0 0 8px">Public leaderboard score <b>0.604</b> (organiser baseline 0.791). Random guessing scores about <b>0.001</b>.</p>
+      <p class="muted" style="margin:0">Monte Carlo: ${fmt(RISK.risk.n_sim)} bootstrap resamples of ${RISK.risk.days} out-of-fold trading days. An episode counts as caught if any of its orders appears in the reviewed alerts.</p></div></details>
+  </div>`;
+  restoreOpen($("risk"), was);
+  $("risk").querySelectorAll("[data-cap]").forEach(b => b.onclick = () => { CAP = b.dataset.cap; renderRisk(); });
+}
+
+document.addEventListener("keydown", e => {
+  if (!DATA || document.body.classList.contains("riskmode") || e.target.tagName === "SELECT") return;
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("alert")) { e.target.click(); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    SEL = Math.max(0, Math.min(DATA.alerts.length - 1, SEL + (e.key === "ArrowDown" ? 1 : -1)));
+    renderList(); renderDetail(); e.preventDefault();
+    const el = document.querySelector(".alert.sel"); if (el) el.scrollIntoView({block: "nearest"});
+  } else if (e.key === "c" || e.key === "C") setVerdict(SEL, "confirmed");
+  else if (e.key === "d" || e.key === "D") setVerdict(SEL, "dismissed");
+  else if (e.key === "?") $("btn-keys").click();
+});
+if (location.hash.startsWith("#risk")) setView(true);
+loadDays().catch(e => $("detail").innerHTML = `<div class="empty">Failed to load: ${esc(e)}</div>`);
+</script>
+</body>
+</html>
