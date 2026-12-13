@@ -42,6 +42,17 @@ Raw numbers are in [`results/`](results/).
 - `dashboard/`: the analyst dashboard (FastAPI + one self-contained HTML page): ranked alerts, a plain-English reason, the order book chart, a Risk view.
 - `risk.py` (Monte Carlo risk), `loso.py` (unseen-stock test), `early_warning.py`, `redteam.py`, `episode_poc.py`: the experiments behind the numbers.
 
+## The dashboard is real
+
+SpoofBusters is **built and working**, not a mock-up. Every screenshot here and in the slide deck comes from the real app running on a laptop.
+
+- **No data access?** The screenshots show exactly what an analyst sees: ranked alerts, a plain-English reason for each one, the evidence behind it, and the Risk tab.
+- **Have access to Simudyne's hackathon data?** Follow "Run it" below. The last command starts the dashboard at http://127.0.0.1:8001.
+
+The dashboard needs Simudyne's data to build its alerts. That data belongs to Simudyne and isn't public, so it isn't in this repo.
+
+![Why flagged: every alert explains itself](docs/spoofbusters_why.png)
+
 ## Run it
 
 Simudyne's hackathon data is not included (it belongs to Simudyne). With access:
