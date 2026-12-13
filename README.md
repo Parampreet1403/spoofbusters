@@ -22,6 +22,7 @@ Score = average precision per trading day (random guessing ≈ 0.001).
 
 | Test | Result |
 |---|---|
+| **Simudyne private (secret) test, 25 unseen days incl. an unseen stock** | **0.62** (final, one submission) |
 | Simudyne public leaderboard | 0.457 → **0.604** after the sibling features (organiser baseline 0.791; organisers can't win) |
 | Unseen days, seen stocks (cross-validation) | 0.605 |
 | Stock never seen in training (average of 5) | 0.50 (Lloyds weakest at 0.27) |
